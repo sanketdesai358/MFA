@@ -16,7 +16,7 @@ Checks performed
 4. Baseline BVPS (zero shock) reproduces the configured reported GAAP and
    Economic book values to the penny : the single most important check.
 
-Run standalone:  python validate.py --config config/2026Q2.yaml
+Run standalone:  python validate.py --config config/2026Q3.yaml
 """
 
 from __future__ import annotations
@@ -117,6 +117,28 @@ def load_and_validate(path: str | Path, verbose: bool = True) -> dict:
             f"sum={col_sum:.1f} reported={reported:.1f} "
             f"residual={resid:+.1f}mm tol=+/-{tol:.1f}mm",
         )
+
+    # Q3 introduces a separate unsettled-transactions payable (not repo debt).
+    # Older configs did not record this column, so retain their validation path.
+    if "unsettled_payable" in totals or any("unsettled_payable_mm" in s for s in segs):
+        payable_sum = sum(s.get("unsettled_payable_mm", 0.0) for s in segs)
+        reported_payable = totals.get("unsettled_payable", 0.0)
+        rep.check(
+            abs(payable_sum - reported_payable) <= _xfoot_tol_mm(reported_payable, n),
+            "unsettled payable column sums to reported total",
+            f"sum={payable_sum:.1f} reported={reported_payable:.1f}mm",
+        )
+        for s in segs:
+            debt_mm = sum(s[k] for k in
+                          ("non_mtm_debt_mm", "mtm_debt_mm",
+                           "securitized_debt_mm", "senior_other_mm"))
+            computed_equity = s["assets_mm"] - debt_mm - s.get("unsettled_payable_mm", 0.0)
+            # Each row combines independently rounded $1mm entries.
+            rep.check(
+                abs(computed_equity - s["net_equity_mm"]) <= 3.0,
+                f"allocation row reconciles including unsettled payable for '{s['key']}'",
+                f"computed_equity={computed_equity:.1f} reported={s['net_equity_mm']:.1f}mm",
+            )
 
     # --- 2. equity ties ------------------------------------------------------
     equity_mm = bs["total_stockholders_equity"] / 1000.0
@@ -272,7 +294,7 @@ def load_and_validate(path: str | Path, verbose: bool = True) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate an MFA stress config.")
-    ap.add_argument("--config", default="config/2026Q2.yaml")
+    ap.add_argument("--config", default="config/2026Q3.yaml")
     args = ap.parse_args()
     try:
         load_and_validate(args.config, verbose=True)

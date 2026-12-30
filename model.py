@@ -486,9 +486,9 @@ def run_heatmap(
 def _fit_npv_quadratic(cfg: dict) -> tuple[float, float]:
     """Fit dNPV($ thousands) = a*bps + b*bps^2 to the reported shock table.
 
-    MFA's disclosed figures are exactly a duration+convexity quadratic in the
-    rate shock, so this reproduces the filing to the dollar (0 intercept: a 0bp
-    shock is a 0 change). Returns (a, b) in $ thousands per bp / per bp^2.
+    Fit a duration+convexity quadratic to the disclosed, rounded dollar changes.
+    The validator requires residuals within $1k at every anchor. Zero intercept
+    means a 0bp shock is a 0 change. Returns $ thousands per bp / per bp^2.
     """
     tbl = cfg["interest_rate_shock"]["reported_shock_table"]
     x = np.array([r["bps"] for r in tbl], dtype=float)
@@ -658,7 +658,7 @@ if __name__ == "__main__":
     import time
     from validate import load_and_validate
 
-    cfg = load_and_validate("config/2026Q2.yaml", verbose=False)
+    cfg = load_and_validate("config/2026Q3.yaml", verbose=False)
     params = ModelParams.from_config(cfg)
     t0 = time.perf_counter()
     res = run_simulation(cfg, params)

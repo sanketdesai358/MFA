@@ -2,7 +2,7 @@
 app.py: MFA Financial book-value stress dashboard (Streamlit + Plotly).
 
 Run:
-    streamlit run app.py -- --config config/2026Q2.yaml
+    streamlit run app.py -- --config config/2026Q3.yaml
 
 Everything quarter-specific comes from the YAML config; nothing is hard-coded
 here. The config is validated on load (validate.py) and the app refuses to run
@@ -49,7 +49,7 @@ PLOTLY_TEMPLATE = "plotly_white"
 # =============================================================================
 def _parse_config_path() -> str:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config/2026Q2.yaml")
+    ap.add_argument("--config", default="config/2026Q3.yaml")
     # streamlit passes script args after `--`; ignore unknowns
     args, _ = ap.parse_known_args()
     return args.config
@@ -446,9 +446,9 @@ def _render_rate_tab(cfg: dict, price: float) -> None:
 
     st.markdown(
         "Parallel-rate-shock analysis from the 10-Q **Shock Table**. MFA's "
-        "disclosed net-portfolio-value change is exactly a duration + convexity "
-        "quadratic in the rate shock, so the curve below reproduces the filing to "
-        "the dollar at the reported anchors. The **loan MTM P&L** is computed "
+        "disclosed net-portfolio-value changes are fitted with a duration + convexity "
+        "quadratic. The curve matches the reported anchors within their $1,000 "
+        "rounding precision. The **loan MTM P&L** is computed "
         "separately from the disclosed residential-whole-loan duration/convexity; "
         "**hedges + other** (swaps, securitized & other fixed-rate debt) is the "
         "offsetting balance that brings it to the reported net."
@@ -786,6 +786,11 @@ def _render_thesis_tab(cfg: dict, shocks, disps, med_z: np.ndarray, price: float
         f"segments totals **${credit_mtm:,.0f} million** "
         f"(**{credit_mtm/debt:.1%}** of allocated financing)."
     )
+    if totals.get("unsettled_payable"):
+        st.caption(
+            f"The allocation also includes a ${totals['unsettled_payable']:,.0f} million "
+            "net payable for unsettled transactions, separate from the financing totals."
+        )
     rows = [{
         "Segment": s["name"],
         "Assets $mm": s["assets_mm"],

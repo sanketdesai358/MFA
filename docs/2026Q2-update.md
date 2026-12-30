@@ -1,6 +1,6 @@
 # Q2 2026 input refresh
 
-The default quarter is June 30, 2026, released August 5, 2026. The Q1 configuration remains available explicitly with `--config config/2026Q1.yaml`.
+This historical update set the default to June 30, 2026, released August 5, 2026. The current default is documented in [the Q3 refresh](2026Q3-update.md). The Q1 and Q2 configurations remain available with the explicit `--config` argument.
 
 Sources:
 

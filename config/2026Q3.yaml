@@ -1,0 +1,281 @@
+# MFA Financial Q3 2026 book-value stress inputs.
+# Source: Form 10-Q for September 30, 2026; earnings released November 4, 2026.
+# Dollars and shares in THOUSANDS except fields ending _mm (MILLIONS).
+# Source table names/page references and modeling choices: docs/2026Q3-update.md.
+# Simulation defaults are modeling assumptions carried forward, not new disclosures.
+# The historical market-price reference retains its original date.
+
+meta:
+  ticker: MFA
+  entity: MFA Financial, Inc.
+  as_of_date: '2026-09-30'
+  filing: Form 10-Q, quarter ended September 30, 2026
+  currency: USD
+  earnings_release_date: '2026-11-04'
+  source_10q: https://www.mfafinancial.com/sec-filings/all-sec-filings/content/0001055160-26-000023/mfa-20260930.htm
+  source_earnings: https://www.mfafinancial.com/news-events/press-releases/detail/370/mfa-financial-inc-announces-third-quarter-2026-financial-results
+market:
+  price_per_share: 9.48
+  price_as_of: '2026-07-03'
+  note: Historical user-adjustable reference price carried forward from Q1; not a
+    Q3 earnings-date or current quote.
+balance_sheet:
+  total_stockholders_equity: 1615709
+  preferred_liquidation_preference: 492050
+  preferred_series_b: 207402
+  preferred_series_c: 284648
+  common_shares_outstanding: 101041
+  cash_unrestricted: 119548
+  restricted_cash: 207318
+book_value_reconciliation:
+  gaap_common_equity_for_bvps_mm: 1123.7
+  fv_adj_residential_loans_carrying_mm: -23.2
+  fv_adj_securitized_debt_carrying_mm: 55.9
+  economic_common_equity_mm: 1156.4
+  reported_gaap_bvps: 11.12
+  reported_economic_bvps: 11.44
+  other_unencumbered_securities_mm: 241.2
+  liquidity_source: '10-Q Item 3, Liquidity Risk, p.91: unencumbered Agency MBS. Excludes
+    restricted cash, $33.9mm unencumbered loans, and other securities without an unencumbered
+    disclosure.'
+asset_allocation:
+  segments:
+  - name: Non-QM loans
+    key: non_qm
+    credit_sensitive: true
+    assets_mm: 5760
+    non_mtm_debt_mm: 0
+    mtm_debt_mm: 1029
+    securitized_debt_mm: 4109
+    senior_other_mm: 0
+    net_equity_mm: 622
+    unsettled_payable_mm: 0
+  - name: Single-family rental
+    key: sfr
+    credit_sensitive: true
+    assets_mm: 1057
+    non_mtm_debt_mm: 9
+    mtm_debt_mm: 75
+    securitized_debt_mm: 862
+    senior_other_mm: 0
+    net_equity_mm: 111
+    unsettled_payable_mm: 0
+  - name: SF transitional
+    key: sf_transitional
+    credit_sensitive: true
+    transitional: true
+    assets_mm: 678
+    non_mtm_debt_mm: 47
+    mtm_debt_mm: 323
+    securitized_debt_mm: 198
+    senior_other_mm: 0
+    net_equity_mm: 110
+    unsettled_payable_mm: 0
+  - name: MF transitional
+    key: mf_transitional
+    credit_sensitive: true
+    transitional: true
+    assets_mm: 263
+    non_mtm_debt_mm: 3
+    mtm_debt_mm: 194
+    securitized_debt_mm: 0
+    senior_other_mm: 0
+    net_equity_mm: 66
+    unsettled_payable_mm: 0
+  - name: Legacy RPL/NPL
+    key: legacy_rpl_npl
+    credit_sensitive: true
+    assets_mm: 880
+    non_mtm_debt_mm: 0
+    mtm_debt_mm: 46
+    securitized_debt_mm: 740
+    senior_other_mm: 0
+    net_equity_mm: 94
+    unsettled_payable_mm: 0
+  - name: Agency MBS
+    key: agency
+    credit_sensitive: false
+    agency: true
+    assets_mm: 3923
+    non_mtm_debt_mm: 0
+    mtm_debt_mm: 3523
+    securitized_debt_mm: 0
+    senior_other_mm: 0
+    net_equity_mm: 390
+    unsettled_payable_mm: 10
+  - name: Other, net
+    key: other
+    credit_sensitive: false
+    assets_mm: 585
+    non_mtm_debt_mm: 0
+    mtm_debt_mm: 112
+    securitized_debt_mm: 31
+    senior_other_mm: 219
+    net_equity_mm: 223
+    unsettled_payable_mm: 0
+  totals_mm:
+    assets: 13146
+    non_mtm_debt: 59
+    mtm_debt: 5302
+    securitized_debt: 5940
+    senior_other: 219
+    net_equity: 1616
+    unsettled_payable: 10
+  unsettled_payable_note: Net receivable/(payable) for unsettled transactions, p.65.
+    Positive is a payable, negative a receivable. This is separate from interest-bearing
+    financing and repo margin-call exposure.
+loan_characteristics:
+  non_qm:
+    wa_ltv: 0.64
+    wa_fico: 741
+    dpd_60plus: 0.044
+  sfr:
+    wa_ltv: 0.65
+    wa_fico: 740
+    dpd_60plus: 0.028
+  sf_transitional:
+    wa_ltv: 0.68
+    wa_fico: 756
+    dpd_60plus: 0.108
+  mf_transitional:
+    wa_ltv: 0.95
+    wa_fico: 751
+    dpd_60plus: 0.237
+  legacy_rpl_npl:
+    wa_ltv: 0.52
+    wa_fico: 646
+    dpd_60plus: 0.169
+net_interest_spread:
+  as_of: '2026-09-30'
+  segment_class:
+    non_qm: non_qm
+    sfr: business_purpose
+    sf_transitional: business_purpose
+    mf_transitional: business_purpose
+    legacy_rpl_npl: legacy_rpl_npl
+  classes:
+    non_qm:
+      net_yield: 0.0586
+      cost_of_funding: 0.0514
+      swap_carry: 0.0029
+    business_purpose:
+      net_yield: 0.075
+      cost_of_funding: 0.054
+      swap_carry: 0.0024
+    legacy_rpl_npl:
+      net_yield: 0.0752
+      cost_of_funding: 0.0406
+      swap_carry: 0.0029
+    securities:
+      net_yield: 0.0541
+      cost_of_funding: 0.0381
+      swap_carry: 0.0062
+delinquency_aging:
+  as_of: '2026-09-30'
+  segments:
+    non_qm:
+      upb: 5905880
+      current: 5513287
+      dpd_30_59: 130656
+      dpd_60_89: 54963
+      dpd_90plus: 206974
+    sfr:
+      upb: 1105465
+      current: 1049963
+      dpd_30_59: 24563
+      dpd_60_89: 2686
+      dpd_90plus: 28253
+    sf_transitional:
+      upb: 692847
+      current: 597146
+      dpd_30_59: 21141
+      dpd_60_89: 3966
+      dpd_90plus: 70594
+    mf_transitional:
+      upb: 298916
+      current: 211256
+      dpd_30_59: 16887
+      dpd_60_89: 8755
+      dpd_90plus: 62018
+    legacy_rpl_npl:
+      upb: 1016119
+      current: 747447
+      dpd_30_59: 97192
+      dpd_60_89: 39152
+      dpd_90plus: 132328
+  basis: Reported Note 3 aging by UPB; exact $ thousands, not estimated.
+simulation_defaults:
+  hp_shock: -0.3
+  loan_dispersion_sigma: 0.2
+  systematic_sigma: 0.05
+  foreclosure_cost: 0.1
+  n_sims: 10000
+  agency_price_shock: -0.03
+  lender_mark_severity: 1.0
+  fire_sale_discount: 0.05
+  liquidity_haircut: 0.15
+  ltv_std_dev: 0.12
+  loans_per_segment: 500
+  seed: 42
+  default_mode: negative_equity
+  ramp_ltv_low: 1.0
+  ramp_ltv_high: 1.3
+  remark_fv_to_zero: false
+interest_rate_shock:
+  net_effective_duration: 1.09
+  net_convexity: -0.31
+  net_portfolio_value_base_mm: 14100
+  components:
+    residential_whole_loans:
+      market_value_mm: 8638
+      duration: 3.6
+      convexity: -0.33
+    securities:
+      market_value_mm: 3923
+      duration: 4.91
+      convexity: -0.34
+    derivatives_and_fixed_debt:
+      duration: -3.02
+      convexity: 0.0
+    other_and_cash:
+      market_value_mm: 585
+      duration: 0.0
+      convexity: 0.0
+  reported_shock_table:
+  - bps: 100
+    npv_change_thousands: -175634
+    pct_npv: -0.0125
+    pct_equity: -0.1087
+  - bps: 50
+    npv_change_thousands: -82270
+    pct_npv: -0.0058
+    pct_equity: -0.0509
+  - bps: 0
+    npv_change_thousands: 0
+    pct_npv: 0.0
+    pct_equity: 0.0
+  - bps: -50
+    npv_change_thousands: 71176
+    pct_npv: 0.005
+    pct_equity: 0.0441
+  - bps: -100
+    npv_change_thousands: 131259
+    pct_npv: 0.0093
+    pct_equity: 0.0812
+  slider_bps_range:
+  - -200
+  - 200
+  npv_base_note: Approximate base implied by rounded reported changes and percentage
+    NPV changes; not a separately reported balance-sheet total.
+quarterly_workflow:
+  update_checklist:
+  - 'Consolidated Balance Sheets (p.3): equity, preferred liquidation preferences,
+    shares, cash'
+  - 'Note 3 loan characteristics and aging table (p.19): WA LTV / FICO / 60+ DPD and
+    exact UPB buckets'
+  - 'Asset allocation table (p.65): assets, financing, unsettled transaction payable
+    and allocated equity per segment'
+  - 'Net interest spread components (p.73): yields, funding costs, swap carry'
+  - 'Book value reconciliation (p.84): fair-value adjustments and reported BVPS'
+  - 'Item 3 Interest Rate Risk (p.89): shock table, duration and convexity'
+  - 'Item 3 Liquidity Risk (p.91): unencumbered Agency MBS; exclude restricted cash'
