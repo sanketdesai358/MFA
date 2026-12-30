@@ -3,7 +3,7 @@
 # Dollars and shares in THOUSANDS except fields ending _mm (MILLIONS).
 # Source table names/page references and modeling choices: docs/2026Q3-update.md.
 # Simulation defaults are modeling assumptions carried forward, not new disclosures.
-# The historical market-price reference retains its original date.
+# Market price is fetched from Yahoo by the app; the snapshot below is a dated fallback.
 
 meta:
   ticker: MFA
@@ -15,10 +15,10 @@ meta:
   source_10q: https://www.mfafinancial.com/sec-filings/all-sec-filings/content/0001055160-26-000023/mfa-20260930.htm
   source_earnings: https://www.mfafinancial.com/news-events/press-releases/detail/370/mfa-financial-inc-announces-third-quarter-2026-financial-results
 market:
-  price_per_share: 9.48
-  price_as_of: '2026-07-03'
-  note: Historical user-adjustable reference price carried forward from Q1; not a
-    Q3 earnings-date or current quote.
+  price_per_share: 6.65
+  price_as_of: '2026-12-29 16:00:02 EST'
+  note: Verified Yahoo Finance regular-session quote snapshot. Used only as a dated
+    fallback when Yahoo is unavailable and no successful session quote exists.
 balance_sheet:
   total_stockholders_equity: 1615709
   preferred_liquidation_preference: 492050

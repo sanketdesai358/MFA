@@ -41,7 +41,7 @@ Sources:
 - The approximate NPV base is $14,100mm, implied by rounded published percentages. All four NPV percentage changes round to their disclosed values with this base. The fitted quadratic reproduces all published dollar anchors within $0.32 thousand, which rounds to the reported $1,000 precision. Scenarios outside +/-100bps, including +200bps, remain extrapolations.
 - Business-purpose net yield uses the Q3 10-Q's current-quarter 7.50% disclosure. Prior-quarter configurations retain their originally entered disclosures; Q3 comparative-column revisions are not retroactively applied to them.
 - Simulation assumptions, the original March thesis and the original Word document remain unchanged. The live summary and charts use Q3; the March narrative remains explicitly historical.
-- The user-adjustable $9.48 share-price reference dated July 3, 2026 is retained and labeled historical. It is not a Q3 earnings-date or current market quote.
+- A subsequent update added automatic Yahoo Finance prices and refreshed the dated fallback snapshot. See [market price behavior](market-price.md) for sources, caching and the manual override.
 
 ## Run and verify
 

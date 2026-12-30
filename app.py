@@ -30,6 +30,7 @@ from model import (
     dscr_analysis,
 )
 from validate import ConfigValidationError, load_and_validate
+from market_data import MarketQuote, QuoteUnavailable, fetch_yahoo_quote
 
 # ---- institutional light palette -------------------------------------------
 BG = "#ffffff"
@@ -53,6 +54,58 @@ def _parse_config_path() -> str:
     # streamlit passes script args after `--`; ignore unknowns
     args, _ = ap.parse_known_args()
     return args.config
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _load_yahoo_quote(symbol: str) -> MarketQuote | None:
+    # Cache failures too so unrelated scenario changes do not hammer Yahoo.
+    try:
+        return fetch_yahoo_quote(symbol)
+    except QuoteUnavailable:
+        return None
+
+
+def _render_market_inputs(sb, cfg: dict) -> tuple[float, str]:
+    symbol = cfg["meta"]["ticker"]
+    mkt = cfg.get("market", {})
+    fallback = float(mkt.get("price_per_share", 9.48))
+    saved_key = f"last_yahoo_quote_{symbol}"
+    saved = st.session_state.get(saved_key)
+    use_yahoo = sb.toggle("Use Yahoo Finance price", value=True,
+                          help="Fetch the latest regular-session price. Turn off to enter a price.")
+    if sb.button("Refresh price", disabled=not use_yahoo):
+        _load_yahoo_quote.clear()
+    if use_yahoo:
+        with sb:
+            with st.spinner("Checking Yahoo Finance..."):
+                quote = _load_yahoo_quote(symbol)
+        if quote is not None:
+            st.session_state[saved_key] = quote
+            price = quote.price
+            label = f"Yahoo Finance {quote.kind} as of {quote.timestamp_label()}"
+        elif saved is not None:
+            price = saved.price
+            label = f"Last successful Yahoo price as of {saved.timestamp_label()} (lookup unavailable)"
+            sb.warning("Yahoo Finance is unavailable. Using the last successful quote.")
+        else:
+            price = fallback
+            label = f"Historical fallback as of {mkt.get('price_as_of', 'unknown date')}"
+            sb.warning("Yahoo Finance is unavailable. Using the dated fallback price; "
+                       "turn off Yahoo lookup to enter a price manually.")
+        sb.metric(f"{symbol} share price", f"${price:.2f}")
+        sb.caption(label)
+        sb.caption("Quotes may be delayed. Cached for up to 5 minutes; "
+                   "Refresh price checks again immediately.")
+        sb.markdown(f"[View on Yahoo Finance](https://finance.yahoo.com/quote/{symbol}/)")
+    else:
+        price = float(sb.number_input(
+            "Share-price override ($)", min_value=0.01,
+            value=float(saved.price if saved is not None else fallback), step=0.01,
+            key=f"manual_share_price_{symbol}",
+        ))
+        label = "Manual share-price override"
+        sb.caption(label)
+    return price, label
 
 
 @st.cache_data(show_spinner=False)
@@ -759,7 +812,8 @@ def _small_chart(fig: go.Figure, caption: str, height: int = 320) -> None:
         st.caption(caption)
 
 
-def _render_thesis_tab(cfg: dict, shocks, disps, med_z: np.ndarray, price: float) -> None:
+def _render_thesis_tab(cfg: dict, shocks, disps, med_z: np.ndarray,
+                       price: float, price_label: str) -> None:
     """Current filing facts and live charts, followed by the dated original thesis."""
     bs = cfg["balance_sheet"]
     bvr = cfg["book_value_reconciliation"]
@@ -815,8 +869,7 @@ def _render_thesis_tab(cfg: dict, shocks, disps, med_z: np.ndarray, price: float
                  "and +/-100bps anchors; +200bps is not a reported filing case.")
     st.caption(
         f"All live figures use {cfg['meta']['filing']}. Simulation parameters "
-        "remain user assumptions. Historical share-price reference: "
-        f"${price:.2f}; the sidebar shows its reference date."
+        f"remain user assumptions. Share price: ${price:.2f}. {price_label}."
     )
     if cfg["meta"].get("source_10q"):
         st.markdown(f"[Source: quarterly filing]({cfg['meta']['source_10q']})")
@@ -899,14 +952,7 @@ def main() -> None:
                          value=bool(d0["remark_fv_to_zero"]))
     seed = int(sb.number_input("Seed", value=int(d0["seed"]), step=1))
     sb.header("Market")
-    mkt = cfg.get("market", {})
-    price = float(sb.number_input(
-        "Share-price reference ($)", min_value=0.0,
-        value=float(mkt.get("price_per_share", 9.48)), step=0.01,
-        help="User-adjustable reference price for price-to-book; see the date below.",
-    ))
-    if mkt.get("price_as_of"):
-        sb.caption(f"Historical reference as of {mkt['price_as_of']}; adjust for a newer quote.")
+    price, price_label = _render_market_inputs(sb, cfg)
 
     params_dict = dict(
         hp_shock=hp_shock, loan_dispersion_sigma=disp, systematic_sigma=sys_sigma,
@@ -940,7 +986,7 @@ def main() -> None:
     )
 
     with tab_thesis:
-        _render_thesis_tab(cfg, shocks, disps, med_z, price)
+        _render_thesis_tab(cfg, shocks, disps, med_z, price, price_label)
 
     # =====================================================================
     # TAB 1: home-price / credit stress (Monte Carlo)
